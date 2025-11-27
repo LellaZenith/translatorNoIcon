@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Language Translator</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    margin: 20px;
+  }
+  #translator-container {
+    position: absolute;
+    top: 60px;
+    left: 20px;
+    width: 300px;
+    padding: 15px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    background-color: white;
+    box-shadow: 0px 2px 8px rgba(0,0,0,0.2);
+    opacity: 1;
+    transform: translateY(0);
+    transition: all 0.3s ease;
+  }
+  #translator-container select,
+  #translator-container textarea,
+  #translator-container button {
+    width: 100%;
+    margin-bottom: 10px;
+  }
+</style>
+</head>
+<body>
+
+<div id="translator-container">
+  <h3>Translator</h3>
+  <textarea id="source-text" rows="4" placeholder="Enter text"></textarea>
+  <select id="source-lang">
+    <option value="en">English</option>
+    <option value="vi">Vietnamese</option>
+    <option value="id">Indonesian</option>
+    <option value="ja">Japanese</option>
+    <option value="zh-CN">Chinese (Simplified)</option>
+    <option value="zh-TW">Chinese (Traditional)</option>
+    <option value="th">Thai</option>
+  </select>
+  <select id="target-lang">
+    <option value="en">English</option>
+    <option value="vi">Vietnamese</option>
+    <option value="id">Indonesian</option>
+    <option value="ja">Japanese</option>
+    <option value="zh-CN">Chinese (Simplified)</option>
+    <option value="zh-TW">Chinese (Traditional)</option>
+    <option value="th">Thai</option>
+  </select>
+  <button id="translate-btn">Translate</button>
+  <textarea id="result-text" rows="4" placeholder="Translation" readonly></textarea>
+</div>
+
+<script>
+const translateBtn = document.getElementById('translate-btn');
+const sourceText = document.getElementById('source-text');
+const resultText = document.getElementById('result-text');
+const sourceLang = document.getElementById('source-lang');
+const targetLang = document.getElementById('target-lang');
+
+translateBtn.addEventListener('click', async () => {
+  const text = sourceText.value;
+  if(!text) return alert("Please enter text to translate");
+
+  const src = sourceLang.value;
+  const tgt = targetLang.value;
+
+  try {
+    const res = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${src}|${tgt}`);
+    const data = await res.json();
+    resultText.value = data.responseData.translatedText;
+  } catch(err) {
+    console.error(err);
+    resultText.value = "Error translating text.";
+  }
+});
+</script>
+
+</body>
+</html>
